@@ -360,6 +360,12 @@ export default function AdminClient() {
             <BotaoAcao onClick={() => window.print()} disabled={total === 0}>
               PDF / Imprimir
             </BotaoAcao>
+            <a
+              href="/parada-certa/admin/disparos"
+              className="rounded-lg border border-carbo-verde/40 bg-carbo-verde/10 px-3 py-2 text-sm font-semibold text-carbo-verde transition hover:bg-carbo-verde/15"
+            >
+              📣 Disparos
+            </a>
             <button
               onClick={sair}
               className="rounded-lg px-3 py-2 text-sm font-semibold text-carbo-grafite/50 transition hover:text-carbo-grafite"

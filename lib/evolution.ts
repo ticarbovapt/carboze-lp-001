@@ -56,28 +56,31 @@ export type EnvioResultado = {
 
 // O corpo do sendText muda entre versões do Evolution: v2 é "plano",
 // v1 é aninhado em textMessage/options.
-function corpoPara(numero: string, texto: string, versao: string) {
+// `delay` = quanto tempo o contato vê "digitando…" antes da mensagem chegar.
+function corpoPara(numero: string, texto: string, versao: string, delay: number) {
   return versao === "v1"
     ? {
         number: numero,
         textMessage: { text: texto },
-        options: { delay: 1200, presence: "composing" },
+        options: { delay, presence: "composing" },
       }
-    : { number: numero, text: texto, delay: 1200 };
+    : { number: numero, text: texto, delay };
 }
 
 async function enviarUma(
   numero: string,
   texto: string,
   versao: string,
+  delay: number,
 ): Promise<EnvioResultado> {
   const url = `${URL_BASE!.replace(/\/+$/, "")}/message/sendText/${INSTANCIA}`;
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: APIKEY! },
-      body: JSON.stringify(corpoPara(numero, texto, versao)),
-      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify(corpoPara(numero, texto, versao, delay)),
+      // o Evolution só responde depois do "digitando…"
+      signal: AbortSignal.timeout(8000 + delay),
     });
     if (!res.ok) {
       const detalhe = await res.text().catch(() => "");
@@ -97,6 +100,7 @@ async function enviarUma(
 export async function enviarWhatsApp(
   telefone: string,
   texto: string,
+  opcoes?: { digitandoMs?: number },
 ): Promise<EnvioResultado> {
   if (!evolutionConfigurado()) {
     return { ok: false, erro: "evolution_nao_configurado" };
@@ -104,13 +108,62 @@ export async function enviarWhatsApp(
 
   const numero = telefone.replace(/\D/g, "");
   const primeira = VERSAO === "v1" ? "v1" : "v2";
+  const delay = opcoes?.digitandoMs ?? 1200;
 
-  const r = await enviarUma(numero, texto, primeira);
+  const r = await enviarUma(numero, texto, primeira, delay);
   if (r.ok || r.status !== 400) return r;
 
   // 400 costuma ser formato incompatível com a versão do servidor.
   const alternativa = primeira === "v1" ? "v2" : "v1";
-  return enviarUma(numero, texto, alternativa);
+  return enviarUma(numero, texto, alternativa, delay);
+}
+
+// ─── Verificar se números têm WhatsApp ───────────────────────
+export type NumeroVerificado = {
+  numero: string; // como foi consultado
+  existe: boolean;
+  numeroWa: string | null; // como o WhatsApp reconhece (ex.: sem o 9 extra)
+};
+
+/**
+ * Pergunta ao WhatsApp quais números existem (mesmo endpoint no v1 e v2).
+ * Mandar mensagem para número inexistente é um dos sinais de disparo em
+ * massa, então isso roda antes de qualquer envio.
+ */
+export async function verificarNumeros(
+  numeros: string[],
+): Promise<{ ok: boolean; resultados?: NumeroVerificado[]; status?: number; erro?: string }> {
+  if (!evolutionConfigurado()) return { ok: false, erro: "evolution_nao_configurado" };
+  const consulta = numeros.map((n) => n.replace(/\D/g, ""));
+  const url = `${URL_BASE!.replace(/\/+$/, "")}/chat/whatsappNumbers/${INSTANCIA}`;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: APIKEY! },
+      body: JSON.stringify({ numbers: consulta }),
+      signal: AbortSignal.timeout(25000),
+    });
+    if (!res.ok) {
+      const detalhe = await res.text().catch(() => "");
+      return { ok: false, status: res.status, erro: detalhe.slice(0, 300) };
+    }
+    const corpo = (await res.json()) as unknown;
+    const itens = (Array.isArray(corpo) ? corpo : []) as {
+      exists?: boolean;
+      jid?: string;
+      number?: string;
+    }[];
+    const resultados = consulta.map((numero, i) => {
+      const achado =
+        itens.find((it) => String(it.number ?? "").replace(/\D/g, "") === numero) ??
+        (itens.length === consulta.length ? itens[i] : undefined);
+      const jid = achado?.jid ? achado.jid.split("@")[0].replace(/\D/g, "") : "";
+      return { numero, existe: Boolean(achado?.exists), numeroWa: jid || null };
+    });
+    return { ok: true, resultados };
+  } catch (e) {
+    return { ok: false, erro: e instanceof Error ? e.message : "falha_verificacao" };
+  }
 }
 
 // ─── Envio de imagem (voucher) ───────────────────────────────
