@@ -3,6 +3,23 @@
 const NS_MOTOS  = "https://checkout.payt.com.br/f9bbfe6aa571aedc3df0948e1d7fe240"; // Kit 10 sachês 10ml — R$ 59,90
 const NS_CARROS = "https://checkout.payt.com.br/77c69cb83752706defb1594a36777a0a"; // Kit 5 frascos 100ml — R$ 149,50
 
+// ─── SACHÊ PELO MERCADO LIVRE (TEMPORÁRIO) ───────────────────────────────────
+// O estoque de sachê do nosso CD acabou; no Mercado Livre (Full, estoque
+// gerido pelo próprio ML) tem produto. Com a chave ligada, TODO botão de
+// compra do sachê no site vai para o anúncio do ML: LPs (/checkoutsache*),
+// popup de saída, upsell pós-compra (/upsell) e roleta (/up). Textos e preços
+// do site não mudam.
+//
+// PARA VOLTAR AO NORMAL (CD abastecido): troque para `false` e publique.
+// Os links da Payt continuam todos aqui; nada mais precisa ser mexido.
+export const SACHE_NO_MERCADO_LIVRE = true;
+const SACHE_MERCADO_LIVRE_URL = "https://meli.la/2FCTdJS";
+
+/** Link de compra do sachê: o da Payt, ou o do ML enquanto a chave estiver ligada. */
+function sache(linkPayt: string) {
+  return SACHE_NO_MERCADO_LIVRE ? SACHE_MERCADO_LIVRE_URL : linkPayt;
+}
+
 // ─── VSL hospedada no VTurb ──────────────────────────────────────────────────
 // Mesma VSL na seção "A ciência" de todas as LPs. Trocar o vídeo é editar
 // estes dois IDs aqui — não em cada página.
@@ -33,7 +50,7 @@ function comUtm(base: string, rota: string, campanha?: string) {
 }
 
 // ─── Checkout padrão ─────────────────────────────────────────────────────────
-export const CHECKOUT_MOTOS  = comUtm(NS_MOTOS, ROTA.direta);
+export const CHECKOUT_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta));
 export const CHECKOUT_CARROS = comUtm(NS_CARROS, ROTA.direta);
 export const CHECKOUT_URL    = CHECKOUT_MOTOS;
 
@@ -51,7 +68,8 @@ const NS_BACK_CARROS = "https://checkout.payt.com.br/99de2ae7099fdcc9c35fa89a930
  */
 export function backCheckout(produto: "motos" | "carros", campanha?: string) {
   const base = produto === "motos" ? NS_BACK_MOTOS : NS_BACK_CARROS;
-  return comUtm(base, ROTA.back, campanha);
+  const link = comUtm(base, ROTA.back, campanha);
+  return produto === "motos" ? sache(link) : link;
 }
 
 // ─── Upsell PÓS-COMPRA (/upsell) ─────────────────────────────────────────────
@@ -82,7 +100,7 @@ export const UPSELL = {
       subtitulo: "Ideal para moto · trata 100 litros",
       de: "R$ 59,90",
       por: "R$ 47,90",
-      href: comUtm(NS_UPSELL_MOTOS, ROTA.upsell),
+      href: sache(comUtm(NS_UPSELL_MOTOS, ROTA.upsell)),
     },
     carro: {
       titulo: "Kit 5 frascos 100ml",
@@ -100,27 +118,27 @@ export const UPSELL = {
 export const CHECKOUT_KIT6M = comUtm(NS_CARROS, ROTA.direta, "nps");
 
 // ─── Influencer (genérico) ───────────────────────────────────────────────────
-export const CHECKOUT_INFLUENCER_MOTOS  = comUtm(NS_MOTOS, ROTA.direta, "influencer");
+export const CHECKOUT_INFLUENCER_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, "influencer"));
 export const CHECKOUT_INFLUENCER_CARROS = comUtm(NS_CARROS, ROTA.direta, "influencer");
 
 // ─── Jean ────────────────────────────────────────────────────────────────────
-export const CHECKOUT_JEAN_MOTOS  = comUtm(NS_MOTOS, ROTA.direta, "jean");
+export const CHECKOUT_JEAN_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, "jean"));
 export const CHECKOUT_JEAN_CARROS = comUtm(NS_CARROS, ROTA.direta, "jean");
 
 // ─── CarPower (LP espelhada da /jean, com UTM próprio) ───────────────────────
-export const CHECKOUT_CARPOWER_MOTOS  = comUtm(NS_MOTOS, ROTA.direta, "carpower");
+export const CHECKOUT_CARPOWER_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, "carpower"));
 export const CHECKOUT_CARPOWER_CARROS = comUtm(NS_CARROS, ROTA.direta, "carpower");
 
 // ─── Dionísio ────────────────────────────────────────────────────────────────
-export const CHECKOUT_DIONISIO_MOTOS  = comUtm(NS_MOTOS, ROTA.direta, "dionisio");
+export const CHECKOUT_DIONISIO_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, "dionisio"));
 export const CHECKOUT_DIONISIO_CARROS = comUtm(NS_CARROS, ROTA.direta, "dionisio");
 
 // ─── TarjaPreta ──────────────────────────────────────────────────────────────
-export const CHECKOUT_TARJAPRETA_MOTOS  = comUtm(NS_MOTOS, ROTA.direta, "tarjapreta");
+export const CHECKOUT_TARJAPRETA_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, "tarjapreta"));
 export const CHECKOUT_TARJAPRETA_CARROS = comUtm(NS_CARROS, ROTA.direta, "tarjapreta");
 
 // ─── Nenel ───────────────────────────────────────────────────────────────────
-export const CHECKOUT_NENEL_MOTOS  = comUtm(NS_MOTOS, ROTA.direta, "nenel");
+export const CHECKOUT_NENEL_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, "nenel"));
 export const CHECKOUT_NENEL_CARROS = comUtm(NS_CARROS, ROTA.direta, "nenel");
 
 // ─── Contato e social ─────────────────────────────────────────────────────────
@@ -345,7 +363,7 @@ export const ROLETA = {
       subtitulo: "Ideal para moto · trata 100 litros",
       de: "R$ 59,90",
       por: "R$ 47,90",
-      href: comUtm(NS_UPSELL_MOTOS, ROTA.upsell, "roleta"),
+      href: sache(comUtm(NS_UPSELL_MOTOS, ROTA.upsell, "roleta")),
     },
   },
 } as const;
