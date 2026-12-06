@@ -3,13 +3,13 @@ import Image from "next/image";
 import LovableHeader from "@/components/LovableHeader";
 import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
 import SacSection from "@/components/lovable/SacSection";
-import { TruckIcon } from "@/components/lovable/Icons";
+import { TruckIcon, WhatsAppIcon } from "@/components/lovable/Icons";
 import { EMPRESA, WHATSAPP_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Política de Frete e Entrega",
   description:
-    "Frete grátis para todo o Brasil, postagem em até 5 dias úteis, rastreio por e-mail e o que fazer em caso de atraso, extravio ou avaria.",
+    "Frete grátis para todo o Brasil, postagem em até 5 dias úteis, acompanhamento pelo WhatsApp e o que fazer em caso de atraso, extravio ou avaria.",
   alternates: { canonical: "/politica-de-frete" },
 };
 
@@ -36,12 +36,6 @@ const IconeRelogio = (p: { className?: string }) => (
   <Icone {...p}>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 7v5l3 2" />
-  </Icone>
-);
-const IconeEmail = (p: { className?: string }) => (
-  <Icone {...p}>
-    <rect x="3" y="5" width="18" height="14" rx="2" />
-    <path d="m3 7 9 6 9-6" />
   </Icone>
 );
 const IconeEscudo = (p: { className?: string }) => (
@@ -98,43 +92,42 @@ const IconeInfo = (p: { className?: string }) => (
 /* ─── Conteúdo ─────────────────────────────────────────────────── */
 const DESTAQUES = [
   { icone: <TruckIcon className="h-5 w-5" />, titulo: "Frete grátis", texto: "Para qualquer endereço do Brasil" },
-  { icone: <IconeRelogio />, titulo: "Até 5 dias úteis", texto: "Para postar, após o pagamento aprovado" },
-  { icone: <IconeEmail />, titulo: "Rastreio por e‑mail", texto: "Código enviado assim que despachar" },
+  { icone: <IconeRelogio />, titulo: "Até 5 dias úteis", texto: "Para postar, após o pagamento confirmado" },
+  { icone: <WhatsAppIcon className="h-5 w-5" />, titulo: "Tudo no WhatsApp", texto: "Aviso a cada etapa, até a entrega" },
   { icone: <IconeEscudo />, titulo: "Extravio ou avaria", texto: "Você escolhe: novo envio ou reembolso" },
 ];
 
+// As etapas são as mesmas mensagens que o cliente recebe no WhatsApp.
 const ETAPAS = [
   {
     n: "01",
     icone: <IconeCartao />,
-    titulo: "Pagamento aprovado",
-    texto: "O prazo começa a contar quando o pagamento é aprovado.",
+    titulo: "Pagamento confirmado",
+    texto: "O prazo de envio começa a contar quando o pagamento é confirmado.",
     detalhes: [
       ["Pix", "em poucos minutos"],
       ["Cartão", "após a operadora aprovar"],
-      ["Boleto", "até 3 dias úteis*"],
     ],
   },
   {
     n: "02",
     icone: <IconeCaixa />,
-    titulo: "Postagem",
+    titulo: "Etiqueta emitida",
     texto:
-      "Separamos seu pedido e entregamos à transportadora em até 5 dias úteis (segunda a sexta, exceto feriados nacionais).",
+      "Separamos o seu pedido, emitimos a etiqueta e postamos em até 5 dias úteis (segunda a sexta, exceto feriados nacionais).",
   },
   {
     n: "03",
     icone: <TruckIcon className="h-5 w-5" />,
-    titulo: "Em transporte",
+    titulo: "Em trânsito",
     texto:
       "O envio é feito por transportadoras parceiras, via Melhor Envio. O tempo de viagem depende do CEP de destino.",
   },
   {
     n: "04",
     icone: <IconeCasa />,
-    titulo: "Na sua porta",
-    texto:
-      "Acompanhe pelo link e pelo código de rastreio que chegam no seu e-mail. Não achou? Confira o spam e a aba de promoções.",
+    titulo: "Entregue",
+    texto: "Seu CarboZé chega na sua porta, com frete grátis para qualquer endereço do Brasil.",
   },
 ];
 
@@ -275,6 +268,10 @@ export default function PoliticaDeFretePage() {
                     ))}
                   </dl>
                 )}
+                <p className="mt-auto flex items-center gap-1.5 pt-5 font-[family-name:var(--font-archivo)] text-xs font-semibold text-[#128C4A]">
+                  <WhatsAppIcon className="h-3.5 w-3.5" />
+                  Aviso no WhatsApp
+                </p>
               </li>
             ))}
           </ol>
@@ -282,8 +279,9 @@ export default function PoliticaDeFretePage() {
           <div className="mt-4 flex gap-3 rounded-xl border border-verde-escuro/[0.08] bg-verde-escuro/[0.04] px-4 py-3.5 font-[family-name:var(--font-archivo)] text-[13px] leading-relaxed text-zinc-700">
             <IconeInfo className="mt-0.5 h-4 w-4 shrink-0 text-verde-escuro" />
             <p>
-              <b className="text-verde-escuro">Prazo total = postagem + transporte.</b> A previsão exata de entrega
-              aparece no rastreio do pedido. *Boleto, quando disponível como forma de pagamento.
+              <b className="text-verde-escuro">Você acompanha tudo pelo WhatsApp</b> informado na compra: a cada
+              movimentação do pedido chega um aviso, até a entrega. Confira se o número está certo ao finalizar a
+              compra. O prazo total é a postagem somada ao tempo de transporte.
             </p>
           </div>
 
@@ -328,7 +326,7 @@ export default function PoliticaDeFretePage() {
                 </p>
                 <p>
                   A transportadora faz tentativas de entrega. Se o pedido voltar por endereço incorreto, incompleto ou
-                  ausência de quem receba, entramos em contato pelo e-mail ou WhatsApp do pedido para combinar um novo
+                  ausência de quem receba, entramos em contato pelo WhatsApp informado na compra para combinar um novo
                   envio.
                 </p>
               </Card>

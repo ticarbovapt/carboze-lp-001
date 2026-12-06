@@ -11,7 +11,7 @@ interface SacSectionProps {
   variante?: "lp" | "politica";
 }
 
-const DESTAQUES = ["Frete grátis para todo o Brasil", "Postagem em até 5 dias úteis", "Rastreio por e-mail"];
+const DESTAQUES = ["Frete grátis para todo o Brasil", "Postagem em até 5 dias úteis", "Acompanhamento pelo WhatsApp"];
 
 /** Bloco "Fale com o SAC": WhatsApp do SAC + caminho para a política de frete. */
 export default function SacSection({ variante = "lp" }: SacSectionProps) {

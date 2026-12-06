@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 const passos = [
   {
     n: "01",
-    titulo: "Confirmação por e-mail",
-    body: "Você recebe os dados do pedido e o link de acompanhamento da entrega.",
+    titulo: "Aviso no WhatsApp",
+    body: "Você recebe no WhatsApp a confirmação do pagamento e acompanha o pedido por lá.",
   },
   {
     n: "02",
     titulo: "Separação e envio",
-    body: "Assim que despachar, o código de rastreio chega no mesmo e-mail.",
+    body: "Etiqueta emitida, em trânsito, entregue: cada movimentação chega no seu WhatsApp.",
   },
   {
     n: "03",
@@ -30,7 +30,7 @@ const passos = [
 
 export default function ObrigadoPage() {
   return (
-    <main className="min-h-screen bg-verde-escuro flex flex-col items-center justify-center px-4 py-12">
+    <main className="min-h-screen bg-verde-escuro flex flex-col items-center justify-center px-4 pt-12 pb-36 sm:pb-12">
       <div className="pointer-events-none fixed inset-0" aria-hidden="true">
         <div className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-limao/[0.06] blur-[160px]" />
       </div>
@@ -57,7 +57,7 @@ export default function ObrigadoPage() {
 
         <p className="mt-3 font-[family-name:var(--font-archivo)] text-white/70 text-sm md:text-base leading-relaxed max-w-md">
           Já estamos preparando o envio. Os detalhes do pedido e o rastreio
-          chegam no seu e-mail.
+          chegam no seu WhatsApp.
         </p>
 
         {/* O que acontece agora */}

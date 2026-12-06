@@ -46,9 +46,9 @@ const CONFIANCA = [
     texto: "Frete grátis para todo o Brasil",
   },
   {
-    // app/obrigado/page.tsx ("o código de rastreio chega no mesmo e-mail")
+    // app/obrigado/page.tsx e /politica-de-frete: cada etapa do envio chega no WhatsApp
     Icone: CheckCircleIcon,
-    texto: "Código de rastreio por e-mail",
+    texto: "Acompanhamento pelo WhatsApp",
   },
 ];
 
