@@ -9,6 +9,7 @@ import UnboxingJean from "./UnboxingJean";
 import DepoimentosJean from "./DepoimentosJean";
 import ParceriaCarPower from "./ParceriaCarPower";
 import StickyPriceBar from "@/components/lovable/StickyPriceBar";
+import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
 import ExitOfferGate from "@/components/lovable/ExitOfferGate";
 
 interface JeanLPTemplateProps {
@@ -112,6 +113,7 @@ export default function JeanLPTemplate({
       {/* Botão flutuante = CTA de compra (aparece no scroll, some na CTA final).
           O selo de frete grátis fica dentro dela — o pill separado saiu. */}
       <StickyPriceBar variant="ambos" motoHref={checkoutMotoHref} carroHref={checkoutCarroHref} />
+      <FloatingWhatsApp />
 
       {/* Oferta de saída — leva o utm da campanha para não perder a atribuição */}
       <ExitOfferGate utmSource={utmSource} />

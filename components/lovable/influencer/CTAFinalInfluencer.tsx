@@ -1,6 +1,6 @@
 import Image from "next/image";
 import CTAButton from "@/components/lovable/CTAButton";
-import { SOCIAL_LINKS } from "@/lib/constants";
+import { EMPRESA, SOCIAL_LINKS } from "@/lib/constants";
 
 interface CTAFinalInfluencerProps {
   motoHref?: string;
@@ -48,14 +48,18 @@ export default function CTAFinalInfluencer({
         {/* Footer */}
         <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
           <div className="flex flex-col gap-3 font-[family-name:var(--font-archivo)]">
-            <div className="flex gap-5 text-sm">
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-limao transition-colors">@ocarboze</a>
               <a href={SOCIAL_LINKS.website} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-limao transition-colors">carboze.com.br</a>
+              <a href="/politica-de-frete" className="text-white/70 hover:text-limao transition-colors">Política de frete</a>
             </div>
           </div>
           <div className="flex flex-col items-start sm:items-end gap-2">
             <Image src="/logo-header.png" alt="CarboZé" width={1147} height={198} className="h-6 w-auto opacity-80" />
             <p className="font-[family-name:var(--font-archivo)] text-white/70 text-xs">© 2025 Carbozé. Todos os direitos reservados.</p>
+            <p className="font-[family-name:var(--font-archivo)] text-white/50 text-[11px]">
+              {EMPRESA.razaoSocial} · CNPJ {EMPRESA.cnpj}
+            </p>
           </div>
         </div>
       </div>

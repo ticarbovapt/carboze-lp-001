@@ -142,8 +142,19 @@ export const CHECKOUT_NENEL_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, "nenel"
 export const CHECKOUT_NENEL_CARROS = comUtm(NS_CARROS, ROTA.direta, "nenel");
 
 // ─── Contato e social ─────────────────────────────────────────────────────────
-export const WHATSAPP_NUMBER = "5511400021128";
+// SAC CarboZé. Todo botão de WhatsApp do site (bolinha, cabeçalho, FAQ,
+// resgate de prêmio da roleta) abre conversa com este número.
+export const WHATSAPP_NUMBER = "558481758713";
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
+export const SAC_WHATSAPP_EXIBICAO = "(84) 8175-8713";
+
+// ─── Dados da empresa (política de frete e rodapé) ───────────────────────────
+// Loja online precisa mostrar razão social, CNPJ e endereço (Decreto 7.962/2013).
+export const EMPRESA = {
+  razaoSocial: "Carbo Soluções LTDA (EPP)",
+  cnpj: "36.060.692/0001-00",
+  endereco: "Rua Coronel José Guimarães, 299 — Lagoa Nova, Natal/RN, CEP 59054-795",
+} as const;
 
 export const SOCIAL_LINKS = {
   instagram: "https://instagram.com/ocarboze",

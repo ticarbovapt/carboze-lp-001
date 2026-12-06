@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { TruckIcon } from "@/components/lovable/Icons";
+import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
 
 export const metadata: Metadata = {
   title: "CarboZé — Obrigado pela sua compra",
@@ -90,7 +91,15 @@ export default function ObrigadoPage() {
         >
           Acompanhe @ocarboze
         </a>
+        <a
+          href="/politica-de-frete"
+          className="mt-2 font-[family-name:var(--font-archivo)] text-white/70 text-xs hover:text-limao transition-colors"
+        >
+          Prazos de entrega: política de frete
+        </a>
       </div>
+
+      <FloatingWhatsApp />
     </main>
   );
 }

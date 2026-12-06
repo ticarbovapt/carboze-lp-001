@@ -9,6 +9,7 @@ import DepoimentosJean from "@/components/lovable/influencer/jean/DepoimentosJea
 import CTAFinalInfluencer from "@/components/lovable/influencer/CTAFinalInfluencer";
 import FAQInstitucional from "@/components/lovable/institucional/FAQInstitucional";
 import StickyPriceBar from "@/components/lovable/StickyPriceBar";
+import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
 import ExitOfferGate from "@/components/lovable/ExitOfferGate";
 import ProblemHome from "@/components/lovable/home/ProblemHome";
 import BeneficiosHome from "@/components/lovable/home/BeneficiosHome";
@@ -102,6 +103,7 @@ export default function HomePage() {
 
       {/* Sticky de compra — o frete grátis mora dentro dela (sem pill separado) */}
       <StickyPriceBar variant="ambos" motoHref={CHECKOUT_MOTO} carroHref={CHECKOUT_CARRO} />
+      <FloatingWhatsApp />
 
       {/* Some via CSS enquanto a sticky está na tela */}
 

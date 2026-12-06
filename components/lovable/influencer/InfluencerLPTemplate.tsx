@@ -6,6 +6,7 @@ import HowToUseInfluencer from "./HowToUseInfluencer";
 import FAQInfluencer from "./FAQInfluencer";
 import CTAFinalInfluencer from "./CTAFinalInfluencer";
 import StickyPriceBar from "@/components/lovable/StickyPriceBar";
+import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
 import ExitOfferGate from "@/components/lovable/ExitOfferGate";
 
 interface InfluencerLPTemplateProps {
@@ -40,6 +41,7 @@ export default function InfluencerLPTemplate({
       </div>
       {/* Frete grátis vive dentro da sticky — sem pill flutuante separado */}
       <StickyPriceBar variant="ambos" motoHref={checkoutMotoHref} carroHref={checkoutCarroHref} />
+      <FloatingWhatsApp />
 
       {/* Oferta de saída — leva o utm da campanha para não perder a atribuição */}
       <ExitOfferGate utmSource={utmSource} />

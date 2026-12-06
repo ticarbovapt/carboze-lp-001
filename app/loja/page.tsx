@@ -147,7 +147,10 @@ export default function LojaPage() {
             className="h-6 w-auto opacity-60"
           />
           <p className="font-[family-name:var(--font-archivo)] text-white/70 text-xs">
-            © 2025 CarboZé. Todos os direitos reservados.
+            <a href="/politica-de-frete" className="hover:text-limao transition-colors">
+              Política de frete
+            </a>
+            {" · "}© 2025 CarboZé
           </p>
         </div>
       </footer>

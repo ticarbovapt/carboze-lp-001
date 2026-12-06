@@ -183,15 +183,15 @@ details[open] .faq-content {
   animation-play-state: paused;
 }
 
-/* WhatsApp flutuante some enquanto a StickyPriceBar está na tela.
-   A barra marca <html data-cz-sticky>; aqui é só CSS — nenhum re-render.
-   A transição vem do `transition-all` do próprio botão (opacity, translate e
-   visibility; visibility só vira hidden no fim do fade). */
+/* WhatsApp flutuante (SAC): fica sempre visível. Com a StickyPriceBar na tela
+   (a barra marca <html data-cz-sticky>), sobe para não encostar nela: a barra
+   mede 112px + a área segura do iPhone, e a bolinha fica 16px acima disso.
+   A transição vem do `transition-all` do próprio botão. */
+.cz-whatsapp-float {
+  bottom: 20vh;
+}
 html[data-cz-sticky] .cz-whatsapp-float {
-  opacity: 0;
-  translate: 0 12px;
-  visibility: hidden;
-  pointer-events: none;
+  bottom: max(20vh, calc(128px + env(safe-area-inset-bottom, 0px)));
 }
 
 /* Acessibilidade — respeita usuários que pedem menos movimento */

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import LovableHeader from "@/components/LovableHeader";
 import ExitOffer from "@/components/lovable/ExitOffer";
+import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
 import DepoimentosJean from "@/components/lovable/influencer/jean/DepoimentosJean";
 import FAQInstitucional from "@/components/lovable/institucional/FAQInstitucional";
 import { EXIT_OFFER } from "@/lib/constants";
@@ -48,6 +49,7 @@ export default function CupomPage() {
 
       <DepoimentosJean />
       <FAQInstitucional />
+      <FloatingWhatsApp />
     </main>
   );
 }
