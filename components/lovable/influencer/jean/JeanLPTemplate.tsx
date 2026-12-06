@@ -10,6 +10,7 @@ import DepoimentosJean from "./DepoimentosJean";
 import ParceriaCarPower from "./ParceriaCarPower";
 import StickyPriceBar from "@/components/lovable/StickyPriceBar";
 import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
+import SacSection from "@/components/lovable/SacSection";
 import ExitOfferGate from "@/components/lovable/ExitOfferGate";
 
 interface JeanLPTemplateProps {
@@ -99,6 +100,9 @@ export default function JeanLPTemplate({
 
       {/* FAQ */}
       <FAQInfluencer />
+
+      {/* Fale com o SAC + atalho para a política de frete */}
+      <SacSection />
 
       {/* CTA Final — id p/ o sticky saber onde parar */}
       <div id="cta-final-section">

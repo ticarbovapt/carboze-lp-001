@@ -7,6 +7,7 @@ import FAQInfluencer from "./FAQInfluencer";
 import CTAFinalInfluencer from "./CTAFinalInfluencer";
 import StickyPriceBar from "@/components/lovable/StickyPriceBar";
 import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
+import SacSection from "@/components/lovable/SacSection";
 import ExitOfferGate from "@/components/lovable/ExitOfferGate";
 
 interface InfluencerLPTemplateProps {
@@ -36,6 +37,9 @@ export default function InfluencerLPTemplate({
       <MoneyBurn />
       <HowToUseInfluencer />
       <FAQInfluencer />
+
+      {/* Fale com o SAC + atalho para a política de frete */}
+      <SacSection />
       <div id="cta-final-section">
         <CTAFinalInfluencer motoHref={checkoutMotoHref} carroHref={checkoutCarroHref} />
       </div>

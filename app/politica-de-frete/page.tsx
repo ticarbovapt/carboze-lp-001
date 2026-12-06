@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import LovableHeader from "@/components/LovableHeader";
 import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
-import WhatsAppButton from "@/components/lovable/WhatsAppButton";
+import SacSection from "@/components/lovable/SacSection";
 import { TruckIcon } from "@/components/lovable/Icons";
-import { EMPRESA, SAC_WHATSAPP_EXIBICAO, WHATSAPP_URL } from "@/lib/constants";
+import { EMPRESA, WHATSAPP_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Política de Frete e Entrega",
@@ -364,25 +364,10 @@ export default function PoliticaDeFretePage() {
           className="pointer-events-none absolute -bottom-40 right-0 h-[420px] w-[420px] rounded-full bg-limao/[0.07] blur-[130px]"
           aria-hidden="true"
         />
+        <div className="relative">
+          <SacSection variante="politica" />
+        </div>
         <div className="relative mx-auto max-w-5xl px-6 md:px-10">
-          <div className="flex flex-col gap-7 rounded-3xl border border-white/10 bg-white/[0.05] p-7 md:flex-row md:items-center md:justify-between md:p-10">
-            <div className="max-w-md">
-              <Eyebrow claro>Atendimento</Eyebrow>
-              <h2 className="mt-3 font-[family-name:var(--font-basement)] text-3xl font-extrabold uppercase leading-tight text-white">
-                Ficou com alguma dúvida?
-              </h2>
-              <p className="mt-3 font-[family-name:var(--font-archivo)] text-[15px] leading-relaxed text-white/70">
-                Fale com o SAC CarboZé pelo WhatsApp. A gente acompanha o seu pedido com você.
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-2 md:items-end">
-              <WhatsAppButton label="Falar com o SAC" href={WHATSAPP_URL} />
-              <p className="font-[family-name:var(--font-archivo)] text-sm text-white/60 md:pr-2">
-                {SAC_WHATSAPP_EXIBICAO}
-              </p>
-            </div>
-          </div>
-
           <div className="mt-6 grid gap-5 rounded-2xl border border-white/10 p-6 sm:grid-cols-[1fr_auto_1.6fr] md:p-7">
             {[
               ["Quem vende", EMPRESA.razaoSocial],

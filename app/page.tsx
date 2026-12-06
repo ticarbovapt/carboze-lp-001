@@ -10,6 +10,7 @@ import CTAFinalInfluencer from "@/components/lovable/influencer/CTAFinalInfluenc
 import FAQInstitucional from "@/components/lovable/institucional/FAQInstitucional";
 import StickyPriceBar from "@/components/lovable/StickyPriceBar";
 import FloatingWhatsApp from "@/components/lovable/FloatingWhatsApp";
+import SacSection from "@/components/lovable/SacSection";
 import ExitOfferGate from "@/components/lovable/ExitOfferGate";
 import ProblemHome from "@/components/lovable/home/ProblemHome";
 import BeneficiosHome from "@/components/lovable/home/BeneficiosHome";
@@ -90,6 +91,9 @@ export default function HomePage() {
 
       {/* FAQ — quebra de objeção + conteúdo indexável */}
       <FAQInstitucional />
+
+      {/* Fale com o SAC + atalho para a política de frete */}
+      <SacSection />
 
       {/* CTA Final — id p/ o sticky saber onde parar */}
       <div id="cta-final-section">
