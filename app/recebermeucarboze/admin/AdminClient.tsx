@@ -389,7 +389,7 @@ export default function AdminClient() {
             <ExportMenu label="Exportar" onFormato={exportarGeral} disabled={dados.length === 0} />
             <ExportMenu label="Vale (posto)" onFormato={exportarVale} disabled={ganharamVale === 0} />
             <a
-              href="/recebermeucarboze/roleta"
+              href="/promo"
               className="rounded-lg border border-limao/40 bg-limao/10 px-3 py-2 font-[family-name:var(--font-archivo)] text-sm font-semibold text-limao transition hover:bg-limao/20"
             >
               🎰 Roleta

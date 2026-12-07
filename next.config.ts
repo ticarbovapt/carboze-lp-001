@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
       { source: "/checkoutpack100-nenel",       destination: "/checkoutpack100", statusCode: 301 },
       { source: "/checkoutpack100-tarjapreta",  destination: "/checkoutpack100", statusCode: 301 },
       { source: "/checkoutpack100-influencer",  destination: "/checkoutpack100", statusCode: 301 },
+
+      // A roleta da equipe (ação Parada Certa) mudou para /promo. O endereço
+      // antigo segue funcionando para quem salvou o link no notebook.
+      { source: "/recebermeucarboze/roleta", destination: "/promo", statusCode: 301 },
     ];
   },
   async headers() {
