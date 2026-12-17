@@ -12,7 +12,7 @@ const NS_CARROS = "https://checkout.payt.com.br/77c69cb83752706defb1594a36777a0a
 //
 // PARA VOLTAR AO NORMAL (CD abastecido): troque para `false` e publique.
 // Os links da Payt continuam todos aqui; nada mais precisa ser mexido.
-export const SACHE_NO_MERCADO_LIVRE = true;
+export const SACHE_NO_MERCADO_LIVRE = false;
 const SACHE_MERCADO_LIVRE_URL = "https://meli.la/2FCTdJS";
 
 /** Link de compra do sachê: o da Payt, ou o do ML enquanto a chave estiver ligada. */
