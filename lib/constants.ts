@@ -425,9 +425,9 @@ export const PAYT_ONECLICK: {
     /**
      * Kit 10 Sachês — UpSell 20% (R$ 47,90). Página de upsell própria na Payt,
      * com URL https://carboze.com.br/up/sache. Colar aqui o data-object dela
-     * (e o script em `scripts.moto`).
+     * (e o script em `scripts.moto`). Página "Up Sachê" (4EXOQV) na Payt.
      */
-    moto: null,
+    moto: "4EXOQV-R6WN3D",
   },
 };
 
