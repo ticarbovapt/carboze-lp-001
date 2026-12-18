@@ -38,6 +38,12 @@ function fmt(s: number) {
   return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 }
 
+// Comprar e recusar: o mesmo tamanho e o mesmo destaque.
+const BOTAO =
+  "flex w-full items-center justify-center rounded-2xl px-5 py-4 text-center " +
+  "font-[family-name:var(--font-basement)] font-extrabold uppercase text-base leading-tight " +
+  "transition-all active:scale-[0.98]";
+
 export default function UpsellClient() {
   const [left, setLeft] = useState(UPSELL.urgencyMinutes * 60);
   const [saindo, setSaindo] = useState(true); // pessimista até liberar
@@ -101,64 +107,46 @@ export default function UpsellClient() {
 
   return (
     <>
-      {/* Só as duas opções de compra — nada que dispute o clique */}
-      <div className="w-full flex flex-col gap-3">
+      {/* Cada kit com o botão dizendo o que faz: comprar, e por quanto. */}
+      <div className="w-full flex flex-col gap-4">
         {produtos.map((p) => (
-          <a
-            key={p.titulo}
-            href={p.href}
-            onClick={marcarUpsellResolvido}
-            className="cta-shine group w-full rounded-2xl bg-limao text-verde-escuro px-5 py-4
-                       hover:brightness-110 active:scale-[0.98] transition-all
-                       flex items-center justify-between gap-3"
-          >
-            <span className="text-left">
-              <span className="block font-[family-name:var(--font-basement)] font-extrabold uppercase text-base leading-tight">
-                {p.titulo}
+          <div key={p.titulo} className="rounded-2xl border border-white/15 bg-white/[0.05] p-4 text-left">
+            <p className="font-[family-name:var(--font-basement)] font-extrabold uppercase text-white text-base leading-tight">
+              {p.titulo}
+            </p>
+            <p className="mt-0.5 font-[family-name:var(--font-archivo)] text-white/70 text-sm">
+              {p.quantidade} · {p.subtitulo}
+            </p>
+            <p className="mt-2 flex items-baseline gap-2">
+              <span className="font-[family-name:var(--font-archivo)] text-white/55 text-sm line-through">{p.de}</span>
+              <span className="font-[family-name:var(--font-basement)] font-extrabold text-limao text-2xl leading-none">
+                {p.por}
               </span>
-              <span className="block font-[family-name:var(--font-archivo)] text-verde-escuro/80 text-xs mt-0.5">
-                {p.subtitulo}
-              </span>
-              <span className="mt-1.5 flex items-baseline gap-2">
-                <span className="font-[family-name:var(--font-archivo)] text-verde-escuro/80 text-sm line-through">
-                  {p.de}
-                </span>
-                <span className="font-[family-name:var(--font-basement)] font-extrabold text-2xl leading-none">
-                  {p.por}
-                </span>
-              </span>
-            </span>
-            <svg
-              viewBox="0 0 16 16"
-              className="w-6 h-6 shrink-0 group-hover:translate-x-0.5 transition-transform"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 8h10M9 4l4 4-4 4" />
-            </svg>
-          </a>
+            </p>
+            <a href={p.href} onClick={marcarUpsellResolvido} className={`${BOTAO} mt-4 bg-limao text-verde-escuro hover:brightness-110`}>
+              Comprar {p.nome} por {p.por}
+            </a>
+          </div>
         ))}
       </div>
+
+      <p className="mt-4 w-full rounded-xl bg-white/[0.06] px-4 py-3 text-left font-[family-name:var(--font-archivo)] text-white text-[15px] leading-snug">
+        Esta é uma nova compra, separada do seu pedido. Você revisa e paga na próxima tela.
+      </p>
 
       <p className="mt-5 font-[family-name:var(--font-archivo)] text-white/70 text-xs text-center">
         Frete grátis · desconto já aplicado no preço ·{" "}
         <span className="text-limao font-bold tabular-nums">{fmt(left)}</span>
       </p>
 
-      {/* Saída discreta, mas clicável e legível — pequeno não é escondido.
+      {/* Recusar com o mesmo tamanho e destaque do comprar. O recuo iguala a
+          largura à do botão de comprar, que fica dentro do card (borda + p-4).
           Recusar também queima a oferta: de /obrigado não há volta para cá. */}
-      <a
-        href={UPSELL.declineHref}
-        onClick={marcarUpsellResolvido}
-        className="mt-6 font-[family-name:var(--font-archivo)] text-white/70 text-xs underline underline-offset-4
-                   hover:text-white transition-colors"
-      >
-        Não quero agora, desistir do meu desconto
-      </a>
+      <div className="mt-4 w-full border border-transparent px-4">
+        <a href={UPSELL.declineHref} onClick={marcarUpsellResolvido} className={`${BOTAO} bg-white text-verde-escuro hover:brightness-95`}>
+          Não quero agora, desistir do meu desconto
+        </a>
+      </div>
     </>
   );
 }

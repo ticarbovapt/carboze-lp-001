@@ -131,7 +131,7 @@ export default function Roleta({ rodaRef, vencedor, girando, onGirar, podeGirar 
         viewBox={`0 0 ${LARGURA} ${ALTURA}`}
         className="w-full h-full overflow-visible"
         role="img"
-        aria-label={`Roleta de prêmios CarboZé com ${N} opções: ${ROLETA.premios
+        aria-label={`Roleta da oferta de cliente CarboZé com ${N} opções: ${ROLETA.premios
           .map((p) => p.linhas.join(" "))
           .join(", ")}.`}
       >

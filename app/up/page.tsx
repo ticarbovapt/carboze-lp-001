@@ -4,9 +4,9 @@ import PaginaRoleta from "@/components/roleta/PaginaRoleta";
 import { ROLETA } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "CarboZé — Gire a roleta e concorra a prêmios",
+  title: "CarboZé — Sua oferta de cliente",
   description:
-    "Oferta liberada depois da sua compra: gire a roleta CarboZé e concorra a prêmios, com 20% off no kit garantido.",
+    "Oferta para quem acabou de comprar: 20% off no kit, compra nova e opcional.",
   // Etapa de funil, atrás da compra: não indexar.
   robots: { index: false, follow: false },
 };

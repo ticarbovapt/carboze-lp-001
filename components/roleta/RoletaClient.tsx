@@ -4,7 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import Roleta from "./Roleta";
 import ResultadoPopup from "./ResultadoPopup";
-import { ROLETA } from "@/lib/constants";
+import { PAYT_ONECLICK, ROLETA, type KitRoleta } from "@/lib/constants";
+import { ofertaPosCompra } from "@/lib/ofertaPosCompra";
 import { lerProduto, limparFunil, type ProdutoFunil } from "@/lib/funnelState";
 import { track } from "@/lib/metaPixel";
 import {
@@ -395,10 +396,11 @@ export default function RoletaClient() {
   }, []);
 
   const premio = vencedor >= 0 ? PREMIOS[vencedor] : null;
-  // O gomo desenhado é o kit de 5 frascos, mas os 20% valem para os dois
-  // produtos. Casa com o que a pessoa comprou; sem essa informação, carro.
-  const kit = produto === "sache" ? ROLETA.checkout.moto : ROLETA.checkout.carro;
-  const outroKit = produto === "sache" ? ROLETA.checkout.carro : ROLETA.checkout.moto;
+  // Os 20% valem para os dois produtos. Casa com o que a pessoa comprou; sem
+  // essa informação, carro. Kit exibido e objeto de 1 clique saem da MESMA
+  // chave (lib/ofertaPosCompra): o produto da tela é sempre o cobrado.
+  const oferta = ofertaPosCompra<KitRoleta>(produto, ROLETA.checkout, PAYT_ONECLICK.objetos);
+  const outroKit = oferta.chave === "moto" ? ROLETA.checkout.carro : ROLETA.checkout.moto;
 
   if (fase === "carregando") {
     // Não renderiza a roda antes de saber onde esta pessoa parou: o gomo
@@ -461,7 +463,7 @@ export default function RoletaClient() {
                       underline underline-offset-4 hover:text-white transition-colors
                       absolute bottom-2"
         >
-          Ver o que você ganhou
+          Ver minha oferta
         </button>
       )}
 
@@ -494,7 +496,7 @@ export default function RoletaClient() {
             premio={premio}
             codigo={codigo}
             chanceExtra={podeGirar}
-            kit={kit}
+            oferta={oferta}
             outroKit={outroKit}
             aberto={popupAberto}
             onFechar={() => setPopupAberto(false)}

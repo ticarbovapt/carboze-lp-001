@@ -31,13 +31,11 @@ export default function PaginaRoleta() {
           className="h-10 sm:h-16 w-auto"
         />
 
-        {/* Segura a pessoa na página enquanto o pagamento confirma: é isso
-            que dá à roleta o tempo dela. */}
         <p className="mt-3 sm:mt-4 font-[family-name:var(--font-basement)] font-bold uppercase text-limao text-[11px] tracking-[0.18em]">
-          Não saia dessa página ainda
+          Pagamento confirmado
         </p>
         <p className="mt-1 font-[family-name:var(--font-archivo)] text-white/70 text-[13px] sm:text-sm">
-          Estamos confirmando seu pagamento.
+          Seu pedido está garantido.
         </p>
 
         <h1 className="mt-2.5 sm:mt-4 font-[family-name:var(--font-basement)] font-extrabold uppercase text-white text-[28px] sm:text-4xl leading-[0.95]">
@@ -50,8 +48,8 @@ export default function PaginaRoleta() {
       </div>
 
       <p className="relative z-10 font-[family-name:var(--font-archivo)] text-white/25 text-[10px] leading-snug max-w-sm text-center">
-        Promoção válida para clientes com pedido confirmado, um giro por
-        cliente. Prêmios sujeitos a confirmação pelo time CarboZé.
+        Oferta para clientes com pedido confirmado. A oferta de 20% é uma
+        nova compra, opcional.
       </p>
     </main>
   );

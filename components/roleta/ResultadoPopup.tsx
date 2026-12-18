@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import BotaoPayt from "./BotaoPayt";
 import { ROLETA, resgateWhatsApp, type KitRoleta, type PremioRoleta } from "@/lib/constants";
 import { marcarUpsellResolvido } from "@/lib/funnelState";
 import { track } from "@/lib/metaPixel";
+import type { OfertaPosCompra } from "@/lib/ofertaPosCompra";
+
+// Comprar e recusar: o mesmo tamanho e o mesmo destaque.
+const BOTAO =
+  "flex w-full items-center justify-center rounded-2xl px-5 py-4 text-center " +
+  "font-[family-name:var(--font-basement)] font-extrabold uppercase text-base leading-tight " +
+  "transition-all active:scale-[0.98]";
+const BOTAO_PRIMARIO = `${BOTAO} bg-limao text-verde-escuro hover:brightness-110`;
+const BOTAO_SECUNDARIO = `${BOTAO} bg-white text-verde-escuro hover:brightness-95`;
 
 /**
  * O resultado do giro, subindo na frente da roleta.
@@ -24,8 +33,13 @@ type Props = {
   codigo: string;
   /** Sobrou giro: o desfecho ainda não é o final, é uma chance a mais. */
   chanceExtra: boolean;
-  /** Kit que casa com o que a pessoa comprou, e o outro. */
-  kit: KitRoleta;
+  /**
+   * Kit da oferta e COMO ele é comprado. Produto exibido e objeto cobrado
+   * saem da mesma chave (lib/ofertaPosCompra) — nunca um na tela e outro no
+   * cartão.
+   */
+  oferta: OfertaPosCompra<KitRoleta>;
+  /** O outro kit, oferecido pelo checkout normal da Payt. */
   outroKit: KitRoleta;
   /**
    * Fechado, ele se ESCONDE — não desmonta. O botão da Payt é ligado ao nó do
@@ -42,13 +56,17 @@ export default function ResultadoPopup({
   premio,
   codigo,
   chanceExtra,
-  kit,
+  oferta,
   outroKit,
   aberto,
   onFechar,
   onGirarDeNovo,
 }: Props) {
   const painelRef = useRef<HTMLDivElement | null>(null);
+  /** Oferta → revisão: nada é cobrado antes de "Confirmar compra". */
+  const [revisando, setRevisando] = useState(false);
+  const { kit, objeto } = oferta;
+  const umClique = oferta.modo === "1clique" && objeto !== null;
   const primeiroRef = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);
 
   // Foco no botão principal e Esc para fechar. Sem isso o popup é uma imagem:
@@ -108,7 +126,7 @@ export default function ResultadoPopup({
         <p
           className={`font-[family-name:var(--font-basement)] font-bold uppercase text-[11px] tracking-[0.18em] ${cor}`}
         >
-          {chanceExtra ? "Quase!" : "Você ganhou"}
+          {chanceExtra ? "Quase!" : premio.resgate === "checkout" ? "Sua oferta de cliente" : "Resultado do giro"}
         </p>
 
         <h2
@@ -117,7 +135,7 @@ export default function ResultadoPopup({
         >
           {chanceExtra ? (
             <>
-              Você ganhou <span className="text-limao">mais 1 chance</span>
+              Mais <span className="text-limao">1 chance</span> para você
             </>
           ) : (
             premio.titulo
@@ -170,84 +188,114 @@ export default function ResultadoPopup({
           </>
         ) : (
           <>
-            {/* Compra em 1 clique da Payt: o cartão do pedido que a pessoa
-                acabou de fazer é reusado, então daqui não há checkout para
-                preencher — clicou, comprou. O preço mostrado tem de bater com
-                o do produto no painel da Payt; ver PAYT_ONECLICK. */}
-            <BotaoPayt
-              onClick={() => {
-                marcarUpsellResolvido();
-                /*
-                 * Clicou em comprar: a partir daqui a tela é da Payt, e o
-                 * nosso popup sai da frente.
-                 *
-                 * Não é cosmético. O checkout deles é um overlay que a gente
-                 * não controla — se ele não declarar z-index, o nosso fundo
-                 * escuro (z-50) fica POR CIMA e o botão de confirmar a compra
-                 * vira inclicável, sem nenhum sinal de erro. Testado: com o
-                 * modal em z-index automático, o clique não chega nele.
-                 *
-                 * Fechar também solta a trava de rolagem do body, que um
-                 * formulário de pagamento no celular quase sempre precisa.
-                 *
-                 * Sair pelo `onFechar` normal, e não por um estado próprio, é
-                 * o que mantém o caminho de volta: se a Payt não abrir nada, a
-                 * pessoa cai na roda com o "ver o que você ganhou" à mão.
-                 *
-                 * O atraso deixa o handler da Payt rodar inteiro antes de o
-                 * container virar `invisible`. O <a> continua montado — quem
-                 * some é só a camada por cima.
-                 */
-                setTimeout(onFechar, 250);
-              }}
-              className="cta-shine group mt-5 flex w-full items-center justify-between gap-3
-                         rounded-2xl bg-limao px-5 py-4 text-left text-verde-escuro
-                         hover:brightness-110 active:scale-[0.98] transition-all"
-            >
-              <span>
-                <span className="block font-[family-name:var(--font-basement)] font-extrabold uppercase text-base leading-tight">
+            {/* ─── Oferta ─── */}
+            <div className={revisando ? "hidden" : ""}>
+              <div className="mt-5 rounded-2xl border border-white/15 bg-white/[0.04] p-4 text-left">
+                <p className="font-[family-name:var(--font-basement)] font-extrabold uppercase text-white text-base leading-tight">
                   {kit.titulo}
-                </span>
-                <span className="block font-[family-name:var(--font-archivo)] text-verde-escuro/60 text-xs mt-0.5">
-                  {kit.subtitulo}
-                </span>
-                <span className="mt-1.5 flex items-baseline gap-2">
-                  <span className="font-[family-name:var(--font-archivo)] text-verde-escuro/50 text-sm line-through">
-                    {kit.de}
-                  </span>
-                  <span className="font-[family-name:var(--font-basement)] font-extrabold text-2xl leading-none">
+                </p>
+                <p className="mt-0.5 font-[family-name:var(--font-archivo)] text-white/70 text-sm">
+                  {kit.quantidade} · {kit.subtitulo}
+                </p>
+                <p className="mt-2 flex items-baseline gap-2">
+                  <span className="font-[family-name:var(--font-archivo)] text-white/55 text-sm line-through">{kit.de}</span>
+                  <span className="font-[family-name:var(--font-basement)] font-extrabold text-limao text-2xl leading-none">
                     {kit.por}
                   </span>
-                </span>
-              </span>
-              <svg
-                viewBox="0 0 16 16"
-                className="w-6 h-6 shrink-0 group-hover:translate-x-0.5 transition-transform"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
-            </BotaoPayt>
+                </p>
+              </div>
 
-            {/* O desconto vale para os dois kits; quem tem moto e carro não
-                precisa voltar à loja para achar o outro. */}
-            <a
-              href={outroKit.href}
-              onClick={marcarUpsellResolvido}
-              className="mt-3 block font-[family-name:var(--font-archivo)]
-                         text-white/45 text-xs underline underline-offset-4 hover:text-white/75 transition-colors"
-            >
-              Quero o {outroKit.titulo.toLowerCase()} com o mesmo desconto
-            </a>
+              <p className="mt-4 rounded-xl bg-white/[0.06] px-4 py-3 text-left font-[family-name:var(--font-archivo)] text-white text-[15px] leading-snug">
+                {umClique
+                  ? "Esta é uma nova compra, separada do seu pedido, cobrada no mesmo cartão usado agora. Você escolhe as parcelas antes de confirmar."
+                  : "Esta é uma nova compra, separada do seu pedido. Você revisa e paga na próxima tela."}
+              </p>
+
+              <div className="mt-4 flex flex-col gap-3">
+                <button
+                  type="button"
+                  ref={primeiroRef as React.RefObject<HTMLButtonElement>}
+                  onClick={() => setRevisando(true)}
+                  className={BOTAO_PRIMARIO}
+                >
+                  Comprar {kit.nome} por {kit.por}
+                </button>
+                <a href={ROLETA.declineHref} onClick={marcarUpsellResolvido} className={BOTAO_SECUNDARIO}>
+                  Não quero agora, ir para o meu pedido
+                </a>
+              </div>
+
+              {/* O desconto vale para os dois kits; o outro vai pelo checkout
+                  normal da Payt, onde a pessoa revisa e paga. */}
+              <a
+                href={outroKit.href}
+                onClick={marcarUpsellResolvido}
+                className="mt-4 block font-[family-name:var(--font-archivo)]
+                           text-white/70 text-sm underline underline-offset-4 hover:text-white transition-colors"
+              >
+                Prefiro comprar o {outroKit.nome} por {outroKit.por}
+              </a>
+            </div>
+
+            {/* ─── Revisão antes de cobrar ───
+                Fica montada (só escondida): o botão da Payt precisa existir
+                quando o script deles carrega e não pode ser recriado. */}
+            <div className={revisando ? "" : "hidden"}>
+              <dl className="mt-5 divide-y divide-white/10 rounded-2xl border border-white/15 bg-white/[0.04] px-4 text-left font-[family-name:var(--font-archivo)] text-[15px]">
+                {(
+                  [
+                    ["Produto", kit.titulo],
+                    ["Quantidade", kit.quantidade],
+                    ["Valor total", kit.por],
+                    [
+                      "Pagamento",
+                      umClique
+                        ? "Cartão de crédito, no mesmo cartão da compra que você acabou de fazer"
+                        : "Você escolhe a forma de pagamento e as parcelas na próxima tela (checkout da Payt)",
+                    ],
+                    ["Pedido", "Nova compra, separada do seu pedido. Aparece separada na fatura."],
+                  ] as const
+                ).map(([rotulo, valor]) => (
+                  <div key={rotulo} className="flex flex-col gap-0.5 py-2.5">
+                    <dt className="text-white/60 text-[13px]">{rotulo}</dt>
+                    <dd className="text-white">{valor}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-5 flex flex-col gap-3">
+                {umClique ? (
+                  <BotaoPayt
+                    objeto={objeto}
+                    onClick={() => {
+                      marcarUpsellResolvido();
+                      /*
+                       * Confirmou: a partir daqui a tela é da Payt, e o nosso
+                       * popup sai da frente — o fundo escuro dele (z-50)
+                       * cobriria o checkout deles. O atraso deixa o handler da
+                       * Payt rodar inteiro antes de o container virar
+                       * `invisible`. O <a> continua montado.
+                       */
+                      setTimeout(onFechar, 250);
+                    }}
+                    className={BOTAO_PRIMARIO}
+                  >
+                    Confirmar compra
+                  </BotaoPayt>
+                ) : (
+                  <a href={kit.href} onClick={marcarUpsellResolvido} className={BOTAO_PRIMARIO}>
+                    Ir para o pagamento
+                  </a>
+                )}
+                <button type="button" onClick={() => setRevisando(false)} className={BOTAO_SECUNDARIO}>
+                  Voltar
+                </button>
+              </div>
+            </div>
           </>
         )}
 
-        {!chanceExtra && (
+        {!chanceExtra && premio.resgate === "whatsapp" && (
           <a
             href={ROLETA.declineHref}
             onClick={marcarUpsellResolvido}
