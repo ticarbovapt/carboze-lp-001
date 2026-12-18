@@ -110,7 +110,15 @@ function anguloAlvo(i: number, de: number, voltasFixas?: number) {
 
 type Fase = "carregando" | "pronto" | "girando" | "resultado";
 
-export default function RoletaClient() {
+type Props = {
+  /**
+   * Produto fixado pela rota (/up/sache). Cada página de upsell da Payt
+   * aponta para uma rota, então a rota já diz o que a pessoa comprou.
+   */
+  produtoFixo?: ProdutoFunil;
+};
+
+export default function RoletaClient({ produtoFixo }: Props = {}) {
   const [fase, setFase] = useState<Fase>("carregando");
   const [vencedor, setVencedor] = useState(-1);
   const [codigo, setCodigo] = useState("");
@@ -189,7 +197,7 @@ export default function RoletaClient() {
       // `?p=` deixa o snippet pós-compra informar o produto; senão vale o
       // clique gravado na LP.
       const daUrl = query.get("p");
-      setProduto(daUrl === "sache" || daUrl === "pack" ? daUrl : lerProduto());
+      setProduto(produtoFixo ?? (daUrl === "sache" || daUrl === "pack" ? daUrl : lerProduto()));
 
       // Quem já girou reencontra onde parou — o resultado não pode sumir num F5.
       // O servidor responde pelo cookie, que no iframe da Payt não existe;

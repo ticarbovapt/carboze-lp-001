@@ -401,10 +401,18 @@ export const ROLETA = {
  * mostrou outro.
  */
 export const PAYT_ONECLICK: {
-  script: string;
+  scripts: Record<"carro" | "moto", string>;
   objetos: Record<"carro" | "moto", string | null>;
 } = {
-  script: "https://checkout.payt.com.br/multiple-oneclickbuyscript/LYK2ZA.js",
+  /**
+   * Script de cada página de upsell da Payt (o "Upsell ID" do painel). Cada
+   * produto tem a sua página na Payt — frasco em /up, sachê em /up/sache —, e
+   * o botão carrega o script da página do kit que está na tela.
+   */
+  scripts: {
+    carro: "https://checkout.payt.com.br/multiple-oneclickbuyscript/LYK2ZA.js",
+    moto: "https://checkout.payt.com.br/multiple-oneclickbuyscript/LYK2ZA.js",
+  },
   /**
    * UM OBJETO POR PRODUTO. O botão sempre dispara o objeto do kit que está na
    * tela (ver lib/ofertaPosCompra.ts) — nunca mostrar um produto e cobrar
@@ -414,7 +422,11 @@ export const PAYT_ONECLICK: {
   objetos: {
     /** Kit 5 Frascos 100ml — UpSell 20% (R$ 119,60). */
     carro: "RD33AW-LJA2G7",
-    /** Kit 10 Sachês — UpSell 20% (R$ 47,90). Criar na Payt e colar o código aqui. */
+    /**
+     * Kit 10 Sachês — UpSell 20% (R$ 47,90). Página de upsell própria na Payt,
+     * com URL https://carboze.com.br/up/sache. Colar aqui o data-object dela
+     * (e o script em `scripts.moto`).
+     */
     moto: null,
   },
 };

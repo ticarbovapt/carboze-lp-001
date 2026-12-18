@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import BotaoPayt from "./BotaoPayt";
-import { ROLETA, resgateWhatsApp, type KitRoleta, type PremioRoleta } from "@/lib/constants";
+import { PAYT_ONECLICK, ROLETA, resgateWhatsApp, type KitRoleta, type PremioRoleta } from "@/lib/constants";
 import { marcarUpsellResolvido } from "@/lib/funnelState";
 import { track } from "@/lib/metaPixel";
 import type { OfertaPosCompra } from "@/lib/ofertaPosCompra";
@@ -246,11 +246,11 @@ export default function ResultadoPopup({
                   [
                     ["Produto", kit.titulo],
                     ["Quantidade", kit.quantidade],
-                    ["Valor total", kit.por],
+                    ["Valor à vista", kit.por],
                     [
                       "Pagamento",
                       umClique
-                        ? "Cartão de crédito, no mesmo cartão da compra que você acabou de fazer"
+                        ? "Cartão de crédito, no mesmo cartão da compra que você acabou de fazer. Escolha as parcelas abaixo: parcelado tem juros, e o valor de cada parcela aparece em cada opção."
                         : "Você escolhe a forma de pagamento e as parcelas na próxima tela (checkout da Payt)",
                     ],
                     ["Pedido", "Nova compra, separada do seu pedido. Aparece separada na fatura."],
@@ -267,6 +267,7 @@ export default function ResultadoPopup({
                 {umClique ? (
                   <BotaoPayt
                     objeto={objeto}
+                    script={PAYT_ONECLICK.scripts[oferta.chave]}
                     onClick={() => {
                       marcarUpsellResolvido();
                       /*

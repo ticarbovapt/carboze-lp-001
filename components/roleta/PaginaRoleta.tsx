@@ -1,5 +1,6 @@
 import Image from "next/image";
 import RoletaClient from "./RoletaClient";
+import type { ProdutoFunil } from "@/lib/funnelState";
 
 /**
  * A página da roleta, sem a rota.
@@ -10,7 +11,7 @@ import RoletaClient from "./RoletaClient";
  * mas dentro da tela — sumir com ele para caber seria trocar transparência
  * por pixel.
  */
-export default function PaginaRoleta() {
+export default function PaginaRoleta({ produto }: { produto?: ProdutoFunil } = {}) {
   return (
     <main className="relative h-[100svh] overflow-hidden bg-[#050705] flex flex-col items-center justify-between px-3 py-4">
       {/* Fundo: grade em fuga + raios de luz, o clima da arte da roleta */}
@@ -44,7 +45,7 @@ export default function PaginaRoleta() {
       </div>
 
       <div className="relative z-10 w-full min-h-0 flex flex-col items-center justify-center">
-        <RoletaClient />
+        <RoletaClient produtoFixo={produto} />
       </div>
 
       <p className="relative z-10 font-[family-name:var(--font-archivo)] text-white/25 text-[10px] leading-snug max-w-sm text-center">

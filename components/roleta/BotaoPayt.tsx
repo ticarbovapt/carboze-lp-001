@@ -2,7 +2,6 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PAYT_ONECLICK } from "@/lib/constants";
 
 /*
  * `payt_action` e `payt_element` são atributos da Payt, não do HTML. O React
@@ -53,6 +52,8 @@ type Props = {
    * objeto fixo aqui.
    */
   objeto: string;
+  /** Script da página de upsell da Payt dona desse objeto. */
+  script: string;
   className?: string;
   children: ReactNode;
   /** Dispara junto do clique: pixel, marca de funil, o que for. */
@@ -63,7 +64,7 @@ const CAMPO_PARCELAS =
   "mt-1 w-full rounded-xl border border-white/20 bg-[#0a0d08] px-4 py-3 " +
   "font-[family-name:var(--font-archivo)] text-[15px] text-white focus:border-limao focus:outline-none";
 
-export default function BotaoPayt({ objeto, className, children, onClick }: Props) {
+export default function BotaoPayt({ objeto, script, className, children, onClick }: Props) {
   const parcelasRef = useRef<HTMLSelectElement | null>(null);
   const [temParcelas, setTemParcelas] = useState(false);
 
@@ -101,7 +102,7 @@ export default function BotaoPayt({ objeto, className, children, onClick }: Prop
       </a>
 
 
-      <Script src={PAYT_ONECLICK.script} strategy="afterInteractive" />
+      <Script src={script} strategy="afterInteractive" />
     </>
   );
 }
