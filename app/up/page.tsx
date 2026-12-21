@@ -17,5 +17,5 @@ export default function UpPage() {
   // nosso controle assim que é publicado.
   if (!ROLETA.enabled) redirect("/upsell");
 
-  return <PaginaRoleta />;
+  return <PaginaRoleta produto="pack" />;
 }

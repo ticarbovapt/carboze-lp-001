@@ -1,6 +1,9 @@
 import Image from "next/image";
 import RoletaClient from "./RoletaClient";
+import BlocoPayt from "./BlocoPayt";
 import type { ProdutoFunil } from "@/lib/funnelState";
+import { PAYT_ONECLICK, ROLETA, type KitRoleta } from "@/lib/constants";
+import { ofertaPosCompra } from "@/lib/ofertaPosCompra";
 
 /**
  * A página da roleta, sem a rota.
@@ -11,8 +14,13 @@ import type { ProdutoFunil } from "@/lib/funnelState";
  * mas dentro da tela — sumir com ele para caber seria trocar transparência
  * por pixel.
  */
-export default function PaginaRoleta({ produto }: { produto?: ProdutoFunil } = {}) {
+export default function PaginaRoleta({ produto = "pack" }: { produto?: ProdutoFunil } = {}) {
+  // Cada rota é uma página de upsell na Payt (/up = frasco, /up/sache = sachê):
+  // o kit sai da rota, no servidor, e o botão da Payt já vai no HTML.
+  const oferta = ofertaPosCompra<KitRoleta>(produto, ROLETA.checkout, PAYT_ONECLICK.objetos);
+
   return (
+    <>
     <main className="relative h-[100svh] overflow-hidden bg-[#050705] flex flex-col items-center justify-between px-3 py-4">
       {/* Fundo: grade em fuga + raios de luz, o clima da arte da roleta */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -53,5 +61,14 @@ export default function PaginaRoleta({ produto }: { produto?: ProdutoFunil } = {
         nova compra, opcional.
       </p>
     </main>
+    {oferta.objeto && (
+      <BlocoPayt
+        objeto={oferta.objeto}
+        script={PAYT_ONECLICK.scripts[oferta.chave]}
+        nome={oferta.kit.nome}
+        preco={oferta.kit.por}
+      />
+    )}
+    </>
   );
 }

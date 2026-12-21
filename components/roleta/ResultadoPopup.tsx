@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import BotaoPayt from "./BotaoPayt";
-import { PAYT_ONECLICK, ROLETA, resgateWhatsApp, type KitRoleta, type PremioRoleta } from "@/lib/constants";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { BLOCO_GUARDADO, ID_BLOCO_PAYT } from "./BlocoPayt";
+import { ROLETA, resgateWhatsApp, type KitRoleta, type PremioRoleta } from "@/lib/constants";
 import { marcarUpsellResolvido } from "@/lib/funnelState";
 import { track } from "@/lib/metaPixel";
 import type { OfertaPosCompra } from "@/lib/ofertaPosCompra";
@@ -44,7 +44,7 @@ type Props = {
   /**
    * Fechado, ele se ESCONDE — não desmonta. O botão da Payt é ligado ao nó do
    * <a> pelo script deles; recriar o nó a cada abertura o deixaria sem
-   * vínculo, e o cliente clicaria num botão morto. Ver BotaoPayt.
+   * vínculo, e o cliente clicaria num botão morto. Ver BlocoPayt.
    */
   aberto: boolean;
   onFechar: () => void;
@@ -68,6 +68,61 @@ export default function ResultadoPopup({
   const { kit, objeto } = oferta;
   const umClique = oferta.modo === "1clique" && objeto !== null;
   const primeiroRef = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);
+  const onFecharRef = useRef(onFechar);
+  onFecharRef.current = onFechar;
+
+  /*
+   * O botão da Payt vem pronto do servidor (BlocoPayt), já ligado pelo script
+   * deles. Aqui o MESMO nó é movido para a vaga da revisão — mover não recria
+   * nem desfaz o vínculo — e volta para casa se a vaga sumir. Nada de
+   * preventDefault: o clique segue inteiro para a Payt.
+   */
+  const vagaPayt = useCallback((vaga: HTMLDivElement | null) => {
+    const bloco = vaga && document.getElementById(ID_BLOCO_PAYT);
+    if (!vaga || !bloco) return;
+    const casa = bloco.parentElement;
+    const depois = bloco.nextSibling;
+    vaga.appendChild(bloco);
+    bloco.classList.remove(BLOCO_GUARDADO);
+
+    const botao = bloco.querySelector("a[payt_action]");
+    const aoConfirmar = () => {
+      marcarUpsellResolvido();
+      // A tela agora é da Payt: o fundo escuro do popup (z-50) cobriria o
+      // checkout deles. O atraso deixa o handler da Payt rodar inteiro.
+      setTimeout(() => onFecharRef.current(), 250);
+    };
+    botao?.addEventListener("click", aoConfirmar);
+
+    // O select de parcelas só aparece quando a Payt preenche as opções.
+    const parcelas = bloco.querySelector("select");
+    const verParcelas = () => {
+      if (parcelas) parcelas.style.display = parcelas.options.length > 0 ? "" : "none";
+    };
+    verParcelas();
+    const obs = parcelas ? new MutationObserver(verParcelas) : null;
+    if (parcelas) obs?.observe(parcelas, { childList: true, subtree: true });
+
+    return () => {
+      obs?.disconnect();
+      botao?.removeEventListener("click", aoConfirmar);
+      bloco.inert = true;
+      bloco.setAttribute("aria-hidden", "true");
+      bloco.classList.add(BLOCO_GUARDADO);
+      casa?.insertBefore(bloco, depois);
+    };
+  }, []);
+
+  // Acionável SÓ com a revisão aberta e à vista. Fora dela, `inert`: sem
+  // toque, clique, teclado ou leitor de tela — nada de compra acidental.
+  const revisaoAtiva = aberto && revisando && umClique;
+  useLayoutEffect(() => {
+    const bloco = document.getElementById(ID_BLOCO_PAYT);
+    if (!bloco) return;
+    bloco.inert = !revisaoAtiva;
+    if (revisaoAtiva) bloco.removeAttribute("aria-hidden");
+    else bloco.setAttribute("aria-hidden", "true");
+  }, [revisaoAtiva]);
 
   // Foco no botão principal e Esc para fechar. Sem isso o popup é uma imagem:
   // quem navega por teclado ficaria preso atrás dele.
@@ -250,7 +305,7 @@ export default function ResultadoPopup({
                     [
                       "Pagamento",
                       umClique
-                        ? "Cartão de crédito, no mesmo cartão da compra que você acabou de fazer. Escolha as parcelas abaixo: parcelado tem juros, e o valor de cada parcela aparece em cada opção."
+                        ? "Cartão de crédito, no mesmo cartão da compra que você acabou de fazer. Antes de confirmar, escolha as parcelas no campo logo abaixo do botão: parcelado tem juros, e o valor de cada parcela aparece em cada opção."
                         : "Você escolhe a forma de pagamento e as parcelas na próxima tela (checkout da Payt)",
                     ],
                     ["Pedido", "Nova compra, separada do seu pedido. Aparece separada na fatura."],
@@ -265,24 +320,8 @@ export default function ResultadoPopup({
 
               <div className="mt-5 flex flex-col gap-3">
                 {umClique ? (
-                  <BotaoPayt
-                    objeto={objeto}
-                    script={PAYT_ONECLICK.scripts[oferta.chave]}
-                    onClick={() => {
-                      marcarUpsellResolvido();
-                      /*
-                       * Confirmou: a partir daqui a tela é da Payt, e o nosso
-                       * popup sai da frente — o fundo escuro dele (z-50)
-                       * cobriria o checkout deles. O atraso deixa o handler da
-                       * Payt rodar inteiro antes de o container virar
-                       * `invisible`. O <a> continua montado.
-                       */
-                      setTimeout(onFechar, 250);
-                    }}
-                    className={BOTAO_PRIMARIO}
-                  >
-                    Confirmar compra
-                  </BotaoPayt>
+                  // Vaga do botão da Payt, que chega pronto do servidor.
+                  <div ref={vagaPayt} />
                 ) : (
                   <a href={kit.href} onClick={marcarUpsellResolvido} className={BOTAO_PRIMARIO}>
                     Ir para o pagamento

@@ -383,3 +383,16 @@ html[data-cz-sticky] .cz-whatsapp-float {
   .roleta-pino { fill: #dcff6e; }
   .roleta-cta { box-shadow: 0 0 18px 3px rgba(200, 255, 60, 0.35); }
 }
+
+/* Botão de 1 clique da Payt fora da tela de revisão (ver BlocoPayt): fica no
+   HTML para o script deles, mas recolhido e — com `inert` — inacionável. */
+.payt-guardado {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
