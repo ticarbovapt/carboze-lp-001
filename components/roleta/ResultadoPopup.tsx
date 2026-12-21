@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { BLOCO_GUARDADO, ID_BLOCO_PAYT } from "./BlocoPayt";
 import { ROLETA, resgateWhatsApp, type KitRoleta, type PremioRoleta } from "@/lib/constants";
 import { marcarUpsellResolvido } from "@/lib/funnelState";
+import { comParamsPayt } from "@/lib/paramsPayt";
 import { track } from "@/lib/metaPixel";
 import type { OfertaPosCompra } from "@/lib/ofertaPosCompra";
 
@@ -68,6 +69,14 @@ export default function ResultadoPopup({
   const { kit, objeto } = oferta;
   const umClique = oferta.modo === "1clique" && objeto !== null;
   const primeiroRef = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);
+  /*
+   * "Prefiro o outro kit" leva o pedido (_o) e o método (_m) da Payt. Calculado
+   * já na primeira renderização — o popup só existe no navegador — para o
+   * href não mudar depois de montado (a UTMify também reescreve links).
+   */
+  const [hrefOutroKit] = useState(() =>
+    typeof window === "undefined" ? outroKit.href : comParamsPayt(outroKit.href, window.location.search),
+  );
   const onFecharRef = useRef(onFechar);
   onFecharRef.current = onFechar;
 
@@ -283,7 +292,7 @@ export default function ResultadoPopup({
               {/* O desconto vale para os dois kits; o outro vai pelo checkout
                   normal da Payt, onde a pessoa revisa e paga. */}
               <a
-                href={outroKit.href}
+                href={hrefOutroKit}
                 onClick={marcarUpsellResolvido}
                 className="mt-4 block font-[family-name:var(--font-archivo)]
                            text-white/70 text-sm underline underline-offset-4 hover:text-white transition-colors"
