@@ -145,6 +145,25 @@ export const CHECKOUT_TARJAPRETA_CARROS = comUtm(NS_CARROS, ROTA.direta, "tarjap
 export const CHECKOUT_NENEL_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, "nenel"));
 export const CHECKOUT_NENEL_CARROS = comUtm(NS_CARROS, ROTA.direta, "nenel");
 
+// ─── Comercial na TV Ponta Negra ─────────────────────────────────────────────
+// QR do comercial → /q/tv (conta a leitura) → /tv (a LP da home) → checkout
+// com utm_campaign=tv-ponta-negra, para a venda nascer identificada na Payt.
+export const CAMPANHA_TV = "tv-ponta-negra";
+export const CHECKOUT_TV_MOTOS  = sache(comUtm(NS_MOTOS, ROTA.direta, CAMPANHA_TV));
+export const CHECKOUT_TV_CARROS = comUtm(NS_CARROS, ROTA.direta, CAMPANHA_TV);
+
+// ─── QR codes rastreáveis (/q/<codigo>) ──────────────────────────────────────
+// Cada QR impresso ou exibido aponta para carboze.com.br/q/<codigo>. A rota
+// registra a leitura (painel em /qr/admin) e manda para o destino com as UTMs
+// da campanha. Novo QR = nova linha aqui; o link impresso nunca muda.
+export const QR_CODIGOS: Record<string, { destino: string; nome: string; utm: Record<string, string> }> = {
+  tv: {
+    nome: "Comercial TV Ponta Negra",
+    destino: "/tv",
+    utm: { utm_source: "tv", utm_medium: "qrcode", utm_campaign: CAMPANHA_TV },
+  },
+};
+
 // ─── Contato e social ─────────────────────────────────────────────────────────
 // SAC CarboZé. Todo botão de WhatsApp do site (bolinha, cabeçalho, FAQ,
 // resgate de prêmio da roleta) abre conversa com este número.
